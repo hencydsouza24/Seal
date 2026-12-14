@@ -54,3 +54,10 @@ minSdk 24, ABI splits, MMKV 1.3.x (32-bit), existing ktfmt style, GPL-3.0, exist
 
 ## Left to the builder
 Exact library versions for step 2, spacing and per-component details within the skill's references.
+
+## As built (changes from the plan)
+- compileSdk is 37.1, not 37 (Compose 1.13 requires it).
+- Format fetch uses a wavy circular indicator, not the loading indicator (that one is for waits under 5 s).
+- Added: MMKV 1.3.17 and AppCompat 1.8.0 (both fixed launch crashes), Download/Selkie folder.
+- Known limit: on 16 KB page devices the bundled ffmpeg (youtubedl-android 0.18.1) cannot load, so merging and post-processing fail.
+- Android 7.x still shows the old launcher icon (PNG mipmaps unchanged).
