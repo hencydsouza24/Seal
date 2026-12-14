@@ -624,6 +624,7 @@ private fun DownloadQueuePlaceholder(modifier: Modifier = Modifier) {
                 Text(
                     text = stringResource(R.string.you_ll_find_your_downloads_here),
                     modifier = Modifier.padding(horizontal = 24.dp),
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
