@@ -26,6 +26,21 @@ val Typography =
             labelLarge = labelLarge.applyTextDirection(),
             labelMedium = labelMedium.applyTextDirection(),
             labelSmall = labelSmall.applyTextDirection(),
+            displayLargeEmphasized = displayLargeEmphasized.applyTextDirection(),
+            displayMediumEmphasized = displayMediumEmphasized.applyTextDirection(),
+            displaySmallEmphasized = displaySmallEmphasized.applyTextDirection(),
+            headlineLargeEmphasized = headlineLargeEmphasized.applyTextDirection(),
+            headlineMediumEmphasized = headlineMediumEmphasized.applyTextDirection(),
+            headlineSmallEmphasized = headlineSmallEmphasized.applyTextDirection(),
+            titleLargeEmphasized = titleLargeEmphasized.applyTextDirection(),
+            titleMediumEmphasized = titleMediumEmphasized.applyTextDirection(),
+            titleSmallEmphasized = titleSmallEmphasized.applyTextDirection(),
+            bodyLargeEmphasized = bodyLargeEmphasized.applyTextDirection(),
+            bodyMediumEmphasized = bodyMediumEmphasized.applyTextDirection(),
+            bodySmallEmphasized = bodySmallEmphasized.applyTextDirection(),
+            labelLargeEmphasized = labelLargeEmphasized.applyTextDirection(),
+            labelMediumEmphasized = labelMediumEmphasized.applyTextDirection(),
+            labelSmallEmphasized = labelSmallEmphasized.applyTextDirection(),
         )
     }
 
