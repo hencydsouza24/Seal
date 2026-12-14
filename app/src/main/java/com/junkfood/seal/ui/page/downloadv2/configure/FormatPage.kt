@@ -478,18 +478,18 @@ private fun FormatPageImpl(
                             val state =
                                 remember(isClippingVideo, showVideoClipDialog) {
                                     RangeSliderState(
-                                        activeRangeStart = videoClipDuration.start,
-                                        activeRangeEnd = videoClipDuration.endInclusive,
-                                        valueRange = videoDurationRange,
-                                        onValueChangeFinished = { shouldUpdateClipDuration = true },
+                                        startValue = videoClipDuration.start,
+                                        endValue = videoClipDuration.endInclusive,
+                                        trackRange = videoDurationRange,
                                     )
                                 }
                             DisposableEffect(shouldUpdateClipDuration) {
-                                videoClipDuration = state.activeRangeStart..state.activeRangeEnd
+                                videoClipDuration = state.startValue..state.endValue
                                 onDispose { shouldUpdateClipDuration = false }
                             }
 
                             VideoSelectionSlider(
+                                onValueChangeFinished = { shouldUpdateClipDuration = true },
                                 modifier = Modifier.fillMaxWidth(),
                                 state = state,
                                 onDiscard = { isClippingVideo = false },

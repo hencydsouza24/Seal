@@ -68,12 +68,18 @@ fun CustomRangeSlider(
     startInteractionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     endInteractionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     thumbSize: DpSize = DpSize(4.dp, 24.dp),
+    onValueChangeFinished: () -> Unit = {},
 ) {
     RangeSlider(
         modifier = modifier,
         state = state,
-        startInteractionSource = startInteractionSource,
-        endInteractionSource = endInteractionSource,
+        onValueChange = {
+            state.startValue = it.start
+            state.endValue = it.endInclusive
+        },
+        onValueChangeFinished = onValueChangeFinished,
+        startThumbInteractionSource = startInteractionSource,
+        endThumbInteractionSource = endInteractionSource,
         startThumb = {
             Box(modifier = Modifier) {
                 SliderDefaults.Thumb(
@@ -109,20 +115,22 @@ fun VideoSelectionSlider(
     state: RangeSliderState,
     onDurationClick: () -> Unit,
     onDiscard: () -> Unit,
+    onValueChangeFinished: () -> Unit = {},
 ) {
 
     val startText by
-        remember(state.activeRangeStart) {
-            mutableStateOf(state.activeRangeStart.roundToInt().toDurationText())
+        remember(state.startValue) {
+            mutableStateOf(state.startValue.roundToInt().toDurationText())
         }
     val endText by
-        remember(state.activeRangeEnd) {
-            mutableStateOf(state.activeRangeEnd.roundToInt().toDurationText())
+        remember(state.endValue) {
+            mutableStateOf(state.endValue.roundToInt().toDurationText())
         }
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             CustomRangeSlider(
                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                onValueChangeFinished = onValueChangeFinished,
                 state = state,
             )
         }
@@ -338,20 +346,19 @@ fun SliderPreview() {
     var shouldUpdate by remember { mutableStateOf(false) }
     val state = remember {
         RangeSliderState(
-            activeRangeStart = valueRange.start,
-            activeRangeEnd = valueRange.endInclusive,
-            valueRange = 0f..time.toFloat(),
-            onValueChangeFinished = { shouldUpdate = true },
+            startValue = valueRange.start,
+            endValue = valueRange.endInclusive,
+            trackRange = 0f..time.toFloat(),
         )
     }
     DisposableEffect(shouldUpdate) {
-        valueRange = state.activeRangeStart..state.activeRangeEnd
+        valueRange = state.startValue..state.endValue
         onDispose { shouldUpdate = false }
     }
     Surface() {
         Column {
             Text(text = "${valueRange.toIntRange()}")
-            VideoSelectionSlider(state = state, onDiscard = {}, onDurationClick = {})
+            VideoSelectionSlider(state = state, onValueChangeFinished = { shouldUpdate = true }, onDiscard = {}, onDurationClick = {})
         }
     }
 }
