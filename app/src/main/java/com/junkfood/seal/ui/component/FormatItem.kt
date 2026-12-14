@@ -363,7 +363,9 @@ fun FormatItem(
         Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.Start) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style =
+                    if (selected) MaterialTheme.typography.titleSmallEmphasized
+                    else MaterialTheme.typography.titleSmall,
                 minLines = 2,
                 maxLines = 2,
                 color = animatedTitleColor,
