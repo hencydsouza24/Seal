@@ -48,13 +48,11 @@ jobs:
             "$apksigner" verify "$apk"
           done
 
-      # Draft: nothing is public until it is published by hand.
-      - name: Create draft release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd app/build/outputs/apk/generic/release
           version=$(ls *-universal.apk | sed -E 's/^Selkie-(.*)-genericRelease-universal\.apk$/\1/')
-          flags=--draft
-          case "$version" in *-*) flags="$flags --prerelease" ;; esac
-          gh release create "v$version" *.apk $flags --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$version" --generate-notes
+          for apk in *.apk; do mv "$apk" "${apk/-genericRelease/}"; done
+          gh release create "v$version" *.apk --latest --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$version" --generate-notes
