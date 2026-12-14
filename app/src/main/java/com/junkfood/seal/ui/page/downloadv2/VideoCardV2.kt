@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -94,6 +95,7 @@ fun VideoCardV2(
     viewState: Task.ViewState,
     stateIndicator: @Composable (BoxScope.() -> Unit)? = null,
     actionButton: @Composable (BoxScope.() -> Unit)? = null,
+    highlighted: Boolean = false,
     onButtonClick: () -> Unit,
 ) {
     with(viewState) {
@@ -107,6 +109,7 @@ fun VideoCardV2(
             stateIndicator = stateIndicator,
             actionButton = actionButton,
             onButtonClick = onButtonClick,
+            highlighted = highlighted,
         )
     }
 }
@@ -229,15 +232,22 @@ fun VideoCardV2(
     fileSizeApprox: Double = .0,
     stateIndicator: @Composable (BoxScope.() -> Unit)? = null,
     actionButton: @Composable (BoxScope.() -> Unit)? = null,
+    highlighted: Boolean = false,
     onButtonClick: () -> Unit,
 ) {
     val containerColor =
         MaterialTheme.colorScheme.run {
-            if (LocalDarkTheme.current.isDarkTheme()) surfaceContainer else surfaceContainerLowest
+            when {
+                highlighted -> secondaryContainer
+                LocalDarkTheme.current.isDarkTheme() -> surfaceContainer
+                else -> surfaceContainerLowest
+            }
         }
 
     Card(
         modifier = modifier.fillMaxWidth(),
+        // Active downloads stand apart from finished ones by container color and shape.
+        shape = if (highlighted) MaterialTheme.shapes.large else CardDefaults.shape,
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
         Column {
@@ -642,14 +652,14 @@ private fun ProgressButton(modifier: Modifier = Modifier, progress: Float, onCli
                 .clickable(onClickLabel = stringResource(R.string.cancel), onClick = onClick)
     ) {
         if (progress < 0) {
-            CircularProgressIndicator(
+            CircularWavyProgressIndicator(
                 modifier = Modifier.size(IconButtonSize).align(Alignment.Center),
                 color = ActionButtonContentColor,
                 trackColor = Color.Transparent,
             )
         } else {
-            CircularProgressIndicator(
-                { animatedProgress },
+            CircularWavyProgressIndicator(
+                progress = { animatedProgress },
                 modifier = Modifier.size(IconButtonSize).align(Alignment.Center),
                 color = ActionButtonContentColor,
                 gapSize = 0.dp,

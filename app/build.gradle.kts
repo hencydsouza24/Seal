@@ -155,7 +155,12 @@ ktfmt { kotlinLangStyle() }
 
 kotlin {
     jvmToolchain(21)
-    compilerOptions { optIn.add("kotlin.RequiresOptIn") }
+    compilerOptions {
+        optIn.addAll(
+            "kotlin.RequiresOptIn",
+            "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+        )
+    }
 }
 
 dependencies {
