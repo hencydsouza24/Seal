@@ -2,7 +2,9 @@
 
 <img width="" src="fastlane/metadata/android/en-US/images/icon.png"  width=160 height=160  align="center">
 
-# Seal
+# Selkie
+
+A fork of [Seal](https://github.com/JunkFood02/Seal) by JunkFood02, with an updated download engine and a Material 3 Expressive main screen. Not affiliated with or endorsed by the Seal project. The rest of this page is the original Seal README.
 
 ### Video/Audio Downloader for Android
 

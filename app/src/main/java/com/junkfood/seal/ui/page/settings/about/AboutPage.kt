@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NewReleases
@@ -54,11 +55,11 @@ import com.junkfood.seal.util.AUTO_UPDATE
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.ToastUtil
 
-private const val releaseURL = "https://github.com/JunkFood02/Seal/releases"
-private const val repoUrl = "https://github.com/JunkFood02/Seal"
+private const val releaseURL = "https://github.com/hencydsouza24/Seal/releases"
+private const val repoUrl = "https://github.com/hencydsouza24/Seal"
 const val weblate = "https://hosted.weblate.org/engage/seal/"
 const val YtdlpRepository = "https://github.com/yt-dlp/yt-dlp"
-private const val githubIssueUrl = "https://github.com/JunkFood02/Seal/issues"
+private const val githubIssueUrl = "https://github.com/hencydsouza24/Seal/issues"
 private const val telegramChannelUrl = "https://t.me/seal_app"
 private const val matrixSpaceUrl = "https://matrix.to/#/#seal-space:matrix.org"
 private const val githubSponsor = "https://github.com/sponsors/JunkFood02"
@@ -110,6 +111,14 @@ fun AboutPage(
         },
         content = {
             LazyColumn(modifier = Modifier.padding(it)) {
+                item {
+                    PreferenceItem(
+                        title = stringResource(R.string.based_on_seal),
+                        icon = Icons.Outlined.Code,
+                    ) {
+                        openUrl("https://github.com/JunkFood02/Seal")
+                    }
+                }
                 item {
                     PreferenceItem(
                         title = stringResource(R.string.readme),
@@ -223,7 +232,7 @@ fun AutoUpdateUnavailableDialog(onDismissRequest: () -> Unit = {}) {
         val startIndex = text.indexOf(hyperLinkText)
         val endIndex = startIndex + hyperLinkText.length
         addUrlAnnotation(
-            UrlAnnotation("https://github.com/JunkFood02/Seal/releases/latest"),
+            UrlAnnotation("https://github.com/hencydsouza24/Seal/releases/latest"),
             start = startIndex,
             end = endIndex,
         )

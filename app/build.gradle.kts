@@ -46,7 +46,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.junkfood.seal"
+        applicationId = "com.hencydsouza.selkie"
         minSdk = 24
         targetSdk = 35
         versionCode = 200_000_150
@@ -86,7 +86,7 @@ android {
                     }
 
                 output.outputFileName.set(
-                    "Seal-$baseVersionName-${variant.name}-${name ?: "universal"}.apk"
+                    "Selkie-$baseVersionName-${variant.name}-${name ?: "universal"}.apk"
                 )
 
                 val baseAbiCode = abiCodes[name]
@@ -116,7 +116,7 @@ android {
             }
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            resValue("string", "app_name", "Seal Debug")
+            resValue("string", "app_name", "Selkie Debug")
         }
     }
 
@@ -131,7 +131,7 @@ android {
         create("githubPreview") {
             dimension = "publishChannel"
             applicationIdSuffix = ".preview"
-            resValue("string", "app_name", "Seal Preview")
+            resValue("string", "app_name", "Selkie Preview")
         }
 
         create("fdroid") {
