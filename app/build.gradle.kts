@@ -49,7 +49,7 @@ android {
         applicationId = "com.hencydsouza.selkie"
         minSdk = 24
         targetSdk = 35
-        versionCode = 200_000_160
+        versionCode = 200_000_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName
