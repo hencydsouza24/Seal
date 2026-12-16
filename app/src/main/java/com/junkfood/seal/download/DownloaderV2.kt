@@ -23,6 +23,7 @@ import com.junkfood.seal.util.DownloadUtil
 import com.junkfood.seal.util.FileUtil
 import com.junkfood.seal.util.NotificationUtil
 import com.junkfood.seal.util.PreferenceUtil
+import com.junkfood.seal.util.ToastUtil
 import com.junkfood.seal.util.VideoInfo
 import com.yausername.youtubedl_android.YoutubeDL
 import kotlin.collections.component1
@@ -217,6 +218,10 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
 
     /** Processes pending tasks, prioritizing downloads. */
     private fun doYourWork() {
+        if (!PreferenceUtil.isNetworkAvailableForDownload()) {
+            failPendingOnMeteredNetwork()
+            return
+        }
         if (taskStateMap.countRunning() >= MAX_CONCURRENCY) return
 
         taskStateMap.entries
@@ -233,6 +238,24 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                     }
                 }
             }
+    }
+
+    // Failed rather than left queued, so the user sees why and can retry from the card.
+    private fun failPendingOnMeteredNetwork() {
+        val message = appContext.getString(R.string.download_disabled_with_cellular)
+        val pending =
+            taskStateMap.filterValues {
+                it.downloadState == ReadyWithInfo || it.downloadState == Idle
+            }
+        if (pending.isEmpty()) return
+        pending.forEach { (task, state) ->
+            task.downloadState =
+                Error(
+                    throwable = IllegalStateException(message),
+                    action = if (state.downloadState == ReadyWithInfo) Download else FetchInfo,
+                )
+        }
+        scope.launch { ToastUtil.makeToastSuspend(message) }
     }
 
     private fun Task.prepare() {
@@ -269,7 +292,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         task.downloadState = Error(throwable = throwable, action = FetchInfo)
                         NotificationUtil.notifyError(
                             title = viewState.title,
-                            textId = R.string.download_error_msg,
+                            textId = R.string.fetch_info_error_msg,
                             notificationId = notificationId,
                             report = throwable.stackTraceToString(),
                         )
@@ -341,7 +364,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         downloadState = Error(throwable = throwable, action = Download)
                         NotificationUtil.notifyError(
                             title = viewState.title,
-                            textId = R.string.fetch_info_error_msg,
+                            textId = R.string.download_error_msg,
                             notificationId = notificationId,
                             report = throwable.stackTraceToString(),
                         )
@@ -431,7 +454,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         downloadState = Error(throwable = throwable, action = Download)
                         NotificationUtil.notifyError(
                             title = viewState.title,
-                            textId = R.string.fetch_info_error_msg,
+                            textId = R.string.download_error_msg,
                             notificationId = notificationId,
                             report = throwable.stackTraceToString(),
                         )
