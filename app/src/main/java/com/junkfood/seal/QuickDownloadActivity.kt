@@ -40,6 +40,17 @@ private const val TAG = "QuickDownloadActivity"
 
 class QuickDownloadActivity : ComponentActivity() {
     private var sharedUrlCached: String = ""
+    private lateinit var viewModel: DownloadDialogViewModel
+
+    // singleInstance: a share made while this activity is still alive arrives here, not onCreate
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val url = intent.getSharedURL()?.takeIf { it.isNotEmpty() } ?: return
+        sharedUrlCached = url
+        viewModel.postAction(Action.Reset)
+        viewModel.postAction(Action.ShowSheet(listOf(url)))
+    }
 
     private fun Intent.getSharedURL(): String? {
         val intent = this
@@ -92,7 +103,7 @@ class QuickDownloadActivity : ComponentActivity() {
             runBlocking { setLanguage(PreferenceUtil.getLocaleFromPreference()) }
         }
 
-        val viewModel: DownloadDialogViewModel = getViewModel()
+        viewModel = getViewModel()
         viewModel.postAction(Action.ShowSheet(listOf(sharedUrlCached)))
 
         setContent {
