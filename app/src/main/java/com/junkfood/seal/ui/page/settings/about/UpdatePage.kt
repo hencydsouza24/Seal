@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings.about
 
+import com.junkfood.seal.ui.component.grouped
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -86,7 +87,8 @@ fun UpdatePage(onNavigateBack: () -> Unit) {
         },
         content = { paddings ->
             LazyColumn(modifier = Modifier.padding(paddings)) {
-                item {
+ grouped {
+                plain {
                     PreferenceSwitchWithContainer(
                         title = stringResource(id = R.string.enable_auto_update),
                         icon = null,
@@ -96,7 +98,7 @@ fun UpdatePage(onNavigateBack: () -> Unit) {
                         AUTO_UPDATE.updateBoolean(autoUpdate)
                     }
                 }
-                item {
+                plain {
                     PreferenceSubtitle(
                         modifier = Modifier.padding(horizontal = 4.dp),
                         text = stringResource(id = R.string.update_channel),
@@ -123,7 +125,7 @@ fun UpdatePage(onNavigateBack: () -> Unit) {
                         UPDATE_CHANNEL.updateInt(updateChannel)
                     }
                 }
-                item {
+                plain {
                     var isLoading by remember { mutableStateOf(false) }
                     Row(
                         horizontalArrangement = Arrangement.End,
@@ -165,13 +167,14 @@ fun UpdatePage(onNavigateBack: () -> Unit) {
                     }
                     androidx.compose.material3.HorizontalDivider()
                 }
-                item {
+                plain {
                     PreferenceInfo(
                         modifier = Modifier.padding(horizontal = 4.dp),
                         text = stringResource(id = R.string.update_channel_desc),
                     )
                 }
             }
+}
         },
     )
     if (showUpdateDialog)

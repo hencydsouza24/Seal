@@ -2,6 +2,7 @@
 
 package com.junkfood.seal.ui.page.settings.directory
 
+import com.junkfood.seal.ui.component.grouped
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -250,13 +251,14 @@ fun DownloadDirectoryPreferences(onNavigateBack: () -> Unit) {
         },
     ) {
         LazyColumn(modifier = Modifier, contentPadding = it) {
+ grouped {
             if (isCustomCommandEnabled)
-                item {
+                plain {
                     PreferenceInfo(text = stringResource(id = R.string.custom_command_enabled_hint))
                 }
 
             if (showDirectoryAlert)
-                item {
+                plain {
                     PreferencesHintCard(
                         title = stringResource(R.string.permission_issue),
                         description = stringResource(R.string.permission_issue_desc),
@@ -274,7 +276,7 @@ fun DownloadDirectoryPreferences(onNavigateBack: () -> Unit) {
                         }
                     }
                 }
-            item { PreferenceSubtitle(text = stringResource(R.string.general_settings)) }
+            plain { PreferenceSubtitle(text = stringResource(R.string.general_settings)) }
             if (!isCustomCommandEnabled) {
                 item {
                     PreferenceItem(
@@ -339,7 +341,7 @@ fun DownloadDirectoryPreferences(onNavigateBack: () -> Unit) {
                     showSubdirectoryDialog = true
                 }
             }
-            item { PreferenceSubtitle(text = stringResource(R.string.privacy)) }
+            plain { PreferenceSubtitle(text = stringResource(R.string.privacy)) }
             item {
                 PreferenceSwitch(
                     title = stringResource(id = R.string.private_directory),
@@ -353,7 +355,7 @@ fun DownloadDirectoryPreferences(onNavigateBack: () -> Unit) {
                     },
                 )
             }
-            item { PreferenceSubtitle(text = stringResource(R.string.advanced_settings)) }
+            plain { PreferenceSubtitle(text = stringResource(R.string.advanced_settings)) }
             item {
                 PreferenceItem(
                     title = stringResource(R.string.output_template),
@@ -384,6 +386,7 @@ fun DownloadDirectoryPreferences(onNavigateBack: () -> Unit) {
                 )
             }
         }
+}
     }
 
     if (showClearTempDialog) {

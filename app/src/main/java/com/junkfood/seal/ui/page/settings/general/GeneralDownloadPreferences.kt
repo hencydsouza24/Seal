@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings.general
 
+import com.junkfood.seal.ui.component.grouped
 import android.Manifest
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
@@ -167,12 +168,13 @@ fun GeneralDownloadPreferences(onNavigateBack: () -> Unit, navigateToTemplate: (
         content = {
             val isCustomCommandEnabled by remember { mutableStateOf(CUSTOM_COMMAND.getBoolean()) }
             LazyColumn(modifier = Modifier, contentPadding = it) {
+ grouped {
                 //                item {
                 //                    SettingTitle(text = stringResource(id =
                 // R.string.general_settings))
                 //                }
                 if (isCustomCommandEnabled)
-                    item {
+                    plain {
                         PreferenceInfo(
                             text = stringResource(id = R.string.custom_command_enabled_hint)
                         )
@@ -305,7 +307,7 @@ fun GeneralDownloadPreferences(onNavigateBack: () -> Unit, navigateToTemplate: (
                     )
                 }
 
-                item { PreferenceSubtitle(text = stringResource(id = R.string.privacy)) }
+                plain { PreferenceSubtitle(text = stringResource(id = R.string.privacy)) }
 
                 item {
                     PreferenceSwitch(
@@ -338,7 +340,7 @@ fun GeneralDownloadPreferences(onNavigateBack: () -> Unit, navigateToTemplate: (
                     )
                 }
 
-                item { PreferenceSubtitle(text = stringResource(R.string.advanced_settings)) }
+                plain { PreferenceSubtitle(text = stringResource(R.string.advanced_settings)) }
                 item {
                     PreferenceSwitch(
                         title = stringResource(id = R.string.download_playlist),
@@ -389,10 +391,11 @@ fun GeneralDownloadPreferences(onNavigateBack: () -> Unit, navigateToTemplate: (
                 }
 
                 if (downloadSubtitle)
-                    item {
+                    plain {
                         PreferenceInfo(text = stringResource(id = R.string.subtitle_sponsorblock))
                     }
             }
+}
         },
     )
     if (showSponsorBlockDialog) {

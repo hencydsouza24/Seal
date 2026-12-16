@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings.network
 
+import com.junkfood.seal.ui.component.grouped
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -74,13 +75,14 @@ fun NetworkPreferences(navigateToCookieProfilePage: () -> Unit = {}, onNavigateB
             val isCustomCommandEnabled by CUSTOM_COMMAND.booleanState
 
             LazyColumn(contentPadding = it) {
+ grouped {
                 if (isCustomCommandEnabled)
-                    item {
+                    plain {
                         PreferenceInfo(
                             text = stringResource(id = R.string.custom_command_enabled_hint)
                         )
                     }
-                item { PreferenceSubtitle(text = stringResource(R.string.general_settings)) }
+                plain { PreferenceSubtitle(text = stringResource(R.string.general_settings)) }
                 item {
                     var isRateLimitEnabled by remember { mutableStateOf(RATE_LIMIT.getBoolean()) }
 
@@ -115,7 +117,7 @@ fun NetworkPreferences(navigateToCookieProfilePage: () -> Unit = {}, onNavigateB
                     )
                 }
 
-                item { PreferenceSubtitle(text = stringResource(id = R.string.advanced_settings)) }
+                plain { PreferenceSubtitle(text = stringResource(id = R.string.advanced_settings)) }
 
                 item {
                     PreferenceSwitch(
@@ -174,6 +176,7 @@ fun NetworkPreferences(navigateToCookieProfilePage: () -> Unit = {}, onNavigateB
                     )
                 }
             }
+}
         },
     )
 

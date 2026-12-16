@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings.format
 
+import com.junkfood.seal.ui.component.grouped
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -107,7 +108,8 @@ fun SubtitlePreference(onNavigateBack: () -> Unit) {
         },
         content = {
             LazyColumn(modifier = Modifier, contentPadding = it) {
-                item {
+ grouped {
+                plain {
                     PreferenceSwitchWithContainer(
                         title = stringResource(id = R.string.download_subtitles),
                         isChecked = downloadSubtitle,
@@ -166,7 +168,7 @@ fun SubtitlePreference(onNavigateBack: () -> Unit) {
                     }
                 }
 
-                item {
+                plain {
                     androidx.compose.material3.HorizontalDivider()
                     PreferenceSwitch(
                         title = stringResource(id = R.string.embed_subtitles),
@@ -202,8 +204,9 @@ fun SubtitlePreference(onNavigateBack: () -> Unit) {
                     }
                 }
 
-                item { if (hint.isNotEmpty()) PreferenceInfo(text = hint) }
+                plain { if (hint.isNotEmpty()) PreferenceInfo(text = hint) }
             }
+}
         },
     )
     if (showLanguageDialog) SubtitleLanguageDialog { showLanguageDialog = false }

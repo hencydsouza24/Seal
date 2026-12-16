@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings
 
+import com.junkfood.seal.ui.component.grouped
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -126,8 +127,9 @@ fun SettingsPage(onNavigateBack: () -> Unit, onNavigateTo: (String) -> Unit) {
         },
     ) {
         LazyColumn(modifier = Modifier, contentPadding = it) {
+ grouped {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                item {
+                plain {
                     AnimatedVisibility(
                         visible = showBatteryHint && isActivityAvailable,
                         exit = shrinkVertically() + fadeOut(),
@@ -145,7 +147,7 @@ fun SettingsPage(onNavigateBack: () -> Unit, onNavigateTo: (String) -> Unit) {
                 }
             }
             if (!showBatteryHint && showSponsorMessage > 30)
-                item {
+                plain {
                     PreferencesHintCard(
                         title = stringResource(id = R.string.sponsor),
                         icon = Icons.Rounded.VolunteerActivism,
@@ -241,5 +243,6 @@ fun SettingsPage(onNavigateBack: () -> Unit, onNavigateTo: (String) -> Unit) {
                 }
             }
         }
+}
     }
 }

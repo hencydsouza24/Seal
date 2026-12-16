@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings.troubleshooting
 
+import com.junkfood.seal.ui.component.grouped
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -64,7 +65,8 @@ fun TroubleShootingPage(
         onBack = onBack,
     ) {
         LazyColumn(contentPadding = it) {
-            item {
+ grouped {
+            plain {
                 OutlinedCard(modifier = Modifier.padding(16.dp)) {
                     PreferenceInfo(
                         modifier = Modifier,
@@ -89,7 +91,7 @@ fun TroubleShootingPage(
                     Spacer(Modifier.height(8.dp))
                 }
             }
-            item { PreferenceSubtitle(text = stringResource(R.string.update)) }
+            plain { PreferenceSubtitle(text = stringResource(R.string.update)) }
             item {
                 var isUpdating by remember { mutableStateOf(false) }
                 var showYtdlpDialog by remember { mutableStateOf(false) }
@@ -161,7 +163,7 @@ fun TroubleShootingPage(
                 }
             }
 
-            item { PreferenceSubtitle(text = stringResource(R.string.network)) }
+            plain { PreferenceSubtitle(text = stringResource(R.string.network)) }
             item {
                 PreferenceItem(
                     title = stringResource(R.string.cookies),
@@ -170,7 +172,7 @@ fun TroubleShootingPage(
                     onClick = { onNavigateTo(Route.COOKIE_PROFILE) },
                 )
             }
-            item { PreferenceSubtitle(text = stringResource(R.string.download_directory)) }
+            plain { PreferenceSubtitle(text = stringResource(R.string.download_directory)) }
             item {
                 var restrictFilenames by RESTRICT_FILENAMES.booleanState
                 PreferenceSwitch(
@@ -184,5 +186,6 @@ fun TroubleShootingPage(
                 }
             }
         }
+}
     }
 }

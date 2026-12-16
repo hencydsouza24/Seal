@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings.appearance
 
+import com.junkfood.seal.ui.component.grouped
 import android.os.Build
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -49,6 +50,7 @@ fun DarkThemePreferences(onNavigateBack: () -> Unit) {
         },
         content = {
             LazyColumn(modifier = Modifier, contentPadding = it) {
+ grouped {
                 if (Build.VERSION.SDK_INT >= 29)
                     item {
                         PreferenceSingleChoiceItem(
@@ -74,7 +76,7 @@ fun DarkThemePreferences(onNavigateBack: () -> Unit) {
                         PreferenceUtil.modifyDarkThemePreference(OFF)
                     }
                 }
-                item { PreferenceSubtitle(text = stringResource(R.string.additional_settings)) }
+                plain { PreferenceSubtitle(text = stringResource(R.string.additional_settings)) }
                 item {
                     PreferenceSwitchVariant(
                         title = stringResource(R.string.high_contrast),
@@ -88,6 +90,7 @@ fun DarkThemePreferences(onNavigateBack: () -> Unit) {
                     )
                 }
             }
+}
         },
     )
 }

@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings.about
 
+import com.junkfood.seal.ui.component.grouped
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -111,6 +112,7 @@ fun AboutPage(
         },
         content = {
             LazyColumn(modifier = Modifier.padding(it)) {
+ grouped {
                 item {
                     PreferenceItem(
                         title = stringResource(R.string.based_on_seal),
@@ -214,6 +216,7 @@ fun AboutPage(
                     }
                 }
             }
+}
         },
     )
 }

@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.settings.format
 
+import com.junkfood.seal.ui.component.grouped
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -122,13 +123,14 @@ fun DownloadFormatPreferences(onNavigateBack: () -> Unit, navigateToSubtitlePage
         content = {
             val isCustomCommandEnabled by remember { mutableStateOf(CUSTOM_COMMAND.getBoolean()) }
             LazyColumn(contentPadding = it) {
+ grouped {
                 if (isCustomCommandEnabled)
-                    item {
+                    plain {
                         PreferenceInfo(
                             text = stringResource(id = R.string.custom_command_enabled_hint)
                         )
                     }
-                item { PreferenceSubtitle(text = stringResource(id = R.string.audio)) }
+                plain { PreferenceSubtitle(text = stringResource(id = R.string.audio)) }
                 item {
                     PreferenceSwitch(
                         title = stringResource(id = R.string.extract_audio),
@@ -200,7 +202,7 @@ fun DownloadFormatPreferences(onNavigateBack: () -> Unit, navigateToSubtitlePage
                         PreferenceUtil.updateValue(CROP_ARTWORK, isArtworkCroppingEnabled)
                     }
                 }
-                item { PreferenceSubtitle(text = stringResource(id = R.string.video)) }
+                plain { PreferenceSubtitle(text = stringResource(id = R.string.video)) }
                 item {
                     PreferenceItem(
                         title = stringResource(R.string.video_format_preference),
@@ -268,12 +270,12 @@ fun DownloadFormatPreferences(onNavigateBack: () -> Unit, navigateToSubtitlePage
                     )
                 }
                 if (downloadSubtitle && embedSubtitle) {
-                    item {
+                    plain {
                         PreferenceInfo(text = stringResource(id = R.string.embed_subtitles_mkv_msg))
                     }
                 }
 
-                item { PreferenceSubtitle(text = stringResource(id = R.string.advanced_settings)) }
+                plain { PreferenceSubtitle(text = stringResource(id = R.string.advanced_settings)) }
                 item {
                     PreferenceItem(
                         title = stringResource(id = R.string.subtitle),
@@ -343,6 +345,7 @@ fun DownloadFormatPreferences(onNavigateBack: () -> Unit, navigateToSubtitlePage
                     )
                 }
             }
+}
         },
     )
     if (showAudioFormatDialog) {
