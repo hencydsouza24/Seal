@@ -262,11 +262,9 @@ class DownloadDialogViewModel(private val downloader: DownloaderV2) : ViewModel(
     private fun cancel(): Boolean {
         return when (val state = sheetState) {
             is SheetState.Loading -> {
-                val res = YoutubeDL.destroyProcessById(id = state.taskKey)
-                if (res) {
-                    state.job.cancel()
-                }
-                return res
+                // Always cancel the job: a late result must not reopen a dismissed sheet.
+                state.job.cancel()
+                return YoutubeDL.destroyProcessById(id = state.taskKey)
             }
             else -> false
         }

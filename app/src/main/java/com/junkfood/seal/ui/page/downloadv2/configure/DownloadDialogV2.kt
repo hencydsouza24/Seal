@@ -201,11 +201,15 @@ fun DownloadDialog(
 ) {
     var showVideoPresetDialog by remember { mutableStateOf(false) }
     var showAudioPresetDialog by remember { mutableStateOf(false) }
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
 
     SealModalBottomSheet(
         sheetState = sheetState,
         contentPadding = PaddingValues(),
-        onDismissRequest = { onActionPost(Action.HideSheet) },
+        onDismissRequest = {
+            keyboard?.hide()
+            onActionPost(Action.HideSheet)
+        },
     ) {
         DownloadDialogContent(
             modifier = modifier,
@@ -404,11 +408,22 @@ private fun DownloadDialogContent(
             }
 
             is Loading -> {
-                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 120.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 72.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     // Wavy rather than LoadingIndicator: fetching often takes longer than 5 s.
-                    CircularWavyProgressIndicator(
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    CircularWavyProgressIndicator()
+                    androidx.compose.material3.Text(
+                        text = stringResource(R.string.fetching_info),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
                     )
+                    androidx.compose.material3.TextButton(
+                        onClick = { onActionPost(Action.HideSheet) }
+                    ) {
+                        androidx.compose.material3.Text(stringResource(R.string.cancel))
+                    }
                 }
             }
 

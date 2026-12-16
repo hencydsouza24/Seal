@@ -340,6 +340,11 @@ fun PlaylistSelectionPageImpl(
         },
     ) { paddings ->
         Column(modifier = Modifier.padding(paddings)) {
+            val entries = result.entries ?: emptyList()
+            if (isTweetUrl(result.originalUrl ?: result.webpageUrl.orEmpty())) {
+                MediaSelectionGrid(entries = entries, selectedItems = selectedItems)
+                return@Column
+            }
             LazyColumn {
                 item {
                     Text(
