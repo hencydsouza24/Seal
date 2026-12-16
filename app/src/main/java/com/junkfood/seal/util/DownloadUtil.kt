@@ -59,7 +59,7 @@ object DownloadUtil {
 
     private const val TAG = "DownloadUtil"
 
-    const val BASENAME = "%(title).200B"
+    const val BASENAME = "%(title).150B"
 
     const val EXTENSION = ".%(ext)s"
 
@@ -74,7 +74,7 @@ object DownloadUtil {
     private const val OUTPUT_TEMPLATE_CLIPS = "$BASENAME [$CLIP_TIMESTAMP]$EXTENSION"
 
     private const val OUTPUT_TEMPLATE_CHAPTERS =
-        "chapter:$BASENAME/%(section_number)d - %(section_title).200B$EXTENSION"
+        "chapter:$BASENAME/%(section_number)d - %(section_title).150B$EXTENSION"
 
     private const val OUTPUT_TEMPLATE_SPLIT = "$BASENAME/$OUTPUT_TEMPLATE_DEFAULT"
 
