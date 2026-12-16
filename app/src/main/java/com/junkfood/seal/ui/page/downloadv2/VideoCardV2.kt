@@ -96,6 +96,7 @@ fun VideoCardV2(
     stateIndicator: @Composable (BoxScope.() -> Unit)? = null,
     actionButton: @Composable (BoxScope.() -> Unit)? = null,
     highlighted: Boolean = false,
+    error: String? = null,
     onButtonClick: () -> Unit,
 ) {
     with(viewState) {
@@ -110,8 +111,17 @@ fun VideoCardV2(
             actionButton = actionButton,
             onButtonClick = onButtonClick,
             highlighted = highlighted,
+            error = error,
         )
     }
+}
+
+/** yt-dlp puts the actual cause on its last ERROR line. Null when nothing was kept. */
+internal fun errorSummary(message: String?): String? {
+    val lines = message.orEmpty().lines().map { it.trim() }.filter { it.isNotEmpty() }
+    return (lines.lastOrNull { it.startsWith("ERROR:") } ?: lines.lastOrNull())
+        ?.removePrefix("ERROR:")
+        ?.trim()
 }
 
 @Composable
@@ -233,6 +243,7 @@ fun VideoCardV2(
     stateIndicator: @Composable (BoxScope.() -> Unit)? = null,
     actionButton: @Composable (BoxScope.() -> Unit)? = null,
     highlighted: Boolean = false,
+    error: String? = null,
     onButtonClick: () -> Unit,
 ) {
     val containerColor =
@@ -254,7 +265,9 @@ fun VideoCardV2(
             Box(Modifier.fillMaxWidth()) {
                 CardImage(modifier = Modifier, thumbnailModel = thumbnailModel)
                 Box(Modifier.align(Alignment.TopStart)) { stateIndicator?.invoke(this) }
-                Box(Modifier.align(Alignment.Center)) { actionButton?.invoke(this) }
+                if (error == null) {
+                    Box(Modifier.align(Alignment.Center)) { actionButton?.invoke(this) }
+                }
                 VideoInfoLabel(
                     modifier = Modifier.align(Alignment.BottomEnd),
                     duration = duration,
@@ -262,7 +275,18 @@ fun VideoCardV2(
                 )
             }
             Row(modifier = Modifier.fillMaxWidth()) {
-                TitleText(modifier = Modifier.weight(1f), title = title, uploader = uploader)
+                TitleText(
+                    modifier = Modifier.weight(1f),
+                    title = title,
+                    uploader = error ?: uploader,
+                    subtitleColor =
+                        if (error != null) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    subtitleMaxLines = if (error != null) 2 else 1,
+                )
+                if (error != null) {
+                    Box(Modifier.align(Alignment.CenterVertically)) { actionButton?.invoke(this) }
+                }
                 IconButton(onButtonClick, modifier = Modifier.align(Alignment.CenterVertically)) {
                     Icon(
                         imageVector = Icons.Outlined.MoreVert,
@@ -348,6 +372,8 @@ private fun TitleText(
     title: String,
     uploader: String,
     contentPadding: PaddingValues = PaddingValues(12.dp),
+    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    subtitleMaxLines: Int = 1,
 ) {
     Column(
         modifier = modifier.padding(contentPadding),
@@ -364,8 +390,8 @@ private fun TitleText(
             modifier = Modifier.padding(top = 3.dp),
             text = uploader,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            color = subtitleColor,
+            maxLines = subtitleMaxLines,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -603,7 +629,7 @@ fun RestartButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
                 .size(IconButtonSize)
                 .clip(CircleShape)
                 .drawBehind { drawCircle(background) }
-                .clickable(onClickLabel = stringResource(R.string.cancel), onClick = onClick)
+                .clickable(onClickLabel = stringResource(R.string.restart), onClick = onClick)
     ) {
         Icon(
             imageVector = Icons.Rounded.RestartAlt,
