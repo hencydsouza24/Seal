@@ -444,10 +444,10 @@ private fun FormatPageImpl(
         LazyVerticalGrid(
             modifier = Modifier.padding(paddingValues),
             state = lazyGridState,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            columns = GridCells.Adaptive(150.dp),
-            contentPadding = PaddingValues(8.dp),
+            columns = GridCells.Adaptive(320.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
         ) {
             videoInfo.run {
                 item(span = { GridItemSpan(maxLineSpan) }) {
@@ -581,7 +581,7 @@ private fun FormatPageImpl(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier =
-                            Modifier.padding(top = 12.dp, bottom = 4.dp).padding(horizontal = 12.dp),
+                            Modifier.padding(top = 12.dp, bottom = 4.dp),
                     ) {
                         FormatSubtitle(text = stringResource(R.string.suggested))
                     }
@@ -612,7 +612,7 @@ private fun FormatPageImpl(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 16.dp).padding(horizontal = 12.dp),
+                        modifier = Modifier.padding(top = 16.dp),
                     ) {
                         FormatSubtitle(
                             text = stringResource(R.string.audio),
@@ -661,7 +661,7 @@ private fun FormatPageImpl(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(top = 16.dp).padding(horizontal = 12.dp),
+                            modifier = Modifier.padding(top = 16.dp),
                         ) {
                             FormatSubtitle(
                                 text = stringResource(R.string.video_only),
@@ -704,7 +704,7 @@ private fun FormatPageImpl(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 16.dp).padding(horizontal = 12.dp),
+                        modifier = Modifier.padding(top = 16.dp),
                     ) {
                         FormatSubtitle(
                             text = stringResource(R.string.video),

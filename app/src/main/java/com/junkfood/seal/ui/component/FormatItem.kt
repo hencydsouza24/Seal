@@ -360,35 +360,33 @@ fun FormatItem(
                 )
                 .background(animatedContainerColor)
     ) {
-        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.Start) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.Start,
+        ) {
             Text(
                 text = title,
                 style =
                     if (selected) MaterialTheme.typography.titleSmallEmphasized
                     else MaterialTheme.typography.titleSmall,
-                minLines = 2,
                 maxLines = 2,
+                modifier = Modifier.padding(end = 40.dp),
                 color = animatedTitleColor,
                 overflow = TextOverflow.Clip,
             )
 
             Text(
-                text = firstLineText,
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(top = 6.dp),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-            )
-
-            Text(
-                text = secondLineText,
+                text =
+                    listOf(firstLineText, secondLineText)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" · "),
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(top = 2.dp),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
             )
         }
-        Row(modifier = Modifier.padding(bottom = 6.dp, end = 6.dp).align(Alignment.BottomEnd)) {
+        Row(modifier = Modifier.padding(end = 16.dp).align(Alignment.CenterEnd)) {
             if (containsVideo)
                 Icon(
                     imageVector = Icons.Rounded.Videocam,

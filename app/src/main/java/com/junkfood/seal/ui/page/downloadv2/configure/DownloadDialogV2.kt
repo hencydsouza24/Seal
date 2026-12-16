@@ -62,6 +62,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.Shape
+import com.junkfood.seal.ui.component.groupedShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
@@ -562,11 +564,11 @@ private fun ConfigurePage(
     }
 
     Column {
-        Column(modifier = modifier.padding(horizontal = 20.dp)) {
-            Header(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                title = stringResource(R.string.settings_before_download),
-                icon = Icons.Outlined.DoneAll,
+        Column(modifier = modifier.padding(horizontal = 16.dp)) {
+            Text(
+                text = stringResource(R.string.settings_before_download),
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                modifier = Modifier.padding(bottom = 4.dp),
             )
             DrawerSheetSubtitle(text = stringResource(id = R.string.download_type))
             DownloadTypeSelectionGroup(
@@ -711,11 +713,11 @@ fun ConfigurePagePlaylistVariant(
     var selectedType by remember(initialDownloadType) { mutableStateOf(initialDownloadType) }
 
     Column {
-        Column(modifier = modifier.padding(horizontal = 20.dp)) {
-            Header(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                title = stringResource(R.string.settings_before_download),
-                icon = Icons.Outlined.DoneAll,
+        Column(modifier = modifier.padding(horizontal = 16.dp)) {
+            Text(
+                text = stringResource(R.string.settings_before_download),
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                modifier = Modifier.padding(bottom = 4.dp),
             )
             DrawerSheetSubtitle(text = stringResource(id = R.string.download_type))
             DownloadTypeSelectionGroup(
@@ -731,6 +733,7 @@ fun ConfigurePagePlaylistVariant(
                 modifier = Modifier,
                 preference = preferences,
                 selected = true,
+                shape = groupedShape(0, 1),
                 downloadType = selectedType,
                 onClick = { onPresetEdit(selectedType) },
                 showEditIcon = true,
@@ -889,22 +892,13 @@ private fun SingleChoiceItem(
     icon: (@Composable () -> Unit)? = null,
     action: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
+    shape: Shape,
     onClick: () -> Unit = {},
 ) {
-    val corner by
-        animateDpAsState(
-            if (selected) 28.dp else 16.dp,
-            animationSpec =
-                spring(
-                    stiffness = Spring.StiffnessMedium,
-                    visibilityThreshold = Dp.VisibilityThreshold,
-                ),
-            label = "",
-        )
     val color by
         animateColorAsState(
             if (selected) MaterialTheme.colorScheme.secondaryContainer
-            else MaterialTheme.colorScheme.surfaceContainerLow,
+            else MaterialTheme.colorScheme.surfaceContainerHigh,
             label = "",
         )
 
@@ -912,15 +906,15 @@ private fun SingleChoiceItem(
         selected = selected,
         onClick = onClick,
         color = color,
-        shape = RoundedCornerShape(corner),
-        modifier = modifier.padding(vertical = 4.dp).run { if (!enabled) alpha(0.32f) else this },
+        shape = shape,
+        modifier = modifier.padding(vertical = 1.dp).run { if (!enabled) alpha(0.32f) else this },
         enabled = enabled,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     icon?.invoke()
                     Spacer(modifier = Modifier.width(12.dp))
@@ -929,7 +923,6 @@ private fun SingleChoiceItem(
                 Text(
                     text = desc,
                     style = MaterialTheme.typography.bodySmall,
-                    minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 32.dp),
@@ -1011,6 +1004,7 @@ private fun Preset(
     selected: Boolean,
     showEditIcon: Boolean,
     onEdit: () -> Unit,
+    shape: Shape = groupedShape(0, 2),
     onClick: () -> Unit,
 ) {
     val description =
@@ -1029,6 +1023,7 @@ private fun Preset(
 
     SingleChoiceItem(
         modifier = modifier,
+        shape = shape,
         title = stringResource(R.string.preset),
         desc = description,
         icon = {
@@ -1079,6 +1074,7 @@ private fun Custom(
 ) {
     SingleChoiceItem(
         modifier = modifier,
+        shape = groupedShape(1, 2),
         title = stringResource(R.string.custom),
         desc = stringResource(R.string.custom_format_selection_desc),
         icon = {
