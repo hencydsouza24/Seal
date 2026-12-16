@@ -49,7 +49,7 @@ class QuickDownloadActivity : ComponentActivity() {
         val url = intent.getSharedURL()?.takeIf { it.isNotEmpty() } ?: return
         sharedUrlCached = url
         viewModel.postAction(Action.Reset)
-        viewModel.postAction(Action.ShowSheet(listOf(url)))
+        viewModel.postAction(Action.ShowSheet(url.lines()))
     }
 
     private fun Intent.getSharedURL(): String? {
@@ -104,7 +104,7 @@ class QuickDownloadActivity : ComponentActivity() {
         }
 
         viewModel = getViewModel()
-        viewModel.postAction(Action.ShowSheet(listOf(sharedUrlCached)))
+        viewModel.postAction(Action.ShowSheet(sharedUrlCached.lines()))
 
         setContent {
             SettingsProvider(calculateWindowSizeClass(this).widthSizeClass) {

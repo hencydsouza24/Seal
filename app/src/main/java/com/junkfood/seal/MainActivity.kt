@@ -53,7 +53,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         val url = intent.getSharedURL()
         if (url != null) {
-            dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(listOf(url)))
+            dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(url.lines()))
         }
     }
 
