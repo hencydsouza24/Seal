@@ -288,6 +288,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
             .launch(Dispatchers.Default) {
                 DownloadUtil.downloadVideo(
                         videoInfo = info,
+                        playlistItem = (type as? TypeInfo.Playlist)?.index ?: 0,
                         taskId = id,
                         downloadPreferences = preferences,
                         progressCallback = { progressPercentage, _, text ->

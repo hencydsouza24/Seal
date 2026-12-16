@@ -19,6 +19,12 @@ import kotlinx.coroutines.withContext
 
 private const val TAG = "DownloadDialogViewModel"
 
+private val tweetUrlRegex =
+    Regex("""https?://(www\.|mobile\.)?(twitter|x)\.com/\w+/status/\d+/?(\?.*)?""")
+
+// Links to one specific item (.../status/1/video/2) don't match on purpose.
+internal fun isTweetUrl(url: String): Boolean = tweetUrlRegex.matches(url)
+
 class DownloadDialogViewModel(private val downloader: DownloaderV2) : ViewModel() {
 
     sealed interface SelectionState {
@@ -140,7 +146,9 @@ class DownloadDialogViewModel(private val downloader: DownloaderV2) : ViewModel(
                         }
                     }
                     .onFailure { th ->
-                        mSheetStateFlow.update { SheetState.Error(action = action, throwable = th) }
+                        withContext(Dispatchers.Main) {
+                            mSheetStateFlow.update { SheetState.Error(action, throwable = th) }
+                        }
                     }
             }
         mSheetStateFlow.update { SheetState.Loading(taskKey = "FetchPlaylist_$url", job = job) }
@@ -148,6 +156,11 @@ class DownloadDialogViewModel(private val downloader: DownloaderV2) : ViewModel(
 
     private fun fetchFormat(action: Action.FetchFormats) {
         val (url, audioOnly, preferences) = action
+        if (isTweetUrl(url)) {
+            // Resolves to the picker for several videos/GIFs, or to the format page for one.
+            fetchPlaylist(Action.FetchPlaylist(url, preferences.copy(extractAudio = audioOnly)))
+            return
+        }
 
         val job =
             viewModelScope.launch(Dispatchers.IO) {
@@ -178,6 +191,30 @@ class DownloadDialogViewModel(private val downloader: DownloaderV2) : ViewModel(
         urlList: List<String>,
         preferences: DownloadUtil.DownloadPreferences,
     ) {
+        val url = urlList.singleOrNull()
+        if (url == null || !isTweetUrl(url)) {
+            enqueue(urlList, preferences)
+            return
+        }
+
+        // A tweet can hold several videos/GIFs behind one URL: look before enqueueing.
+        val job =
+            viewModelScope.launch(Dispatchers.IO) {
+                val info = DownloadUtil.getPlaylistOrVideoInfo(url, preferences).getOrNull()
+                withContext(Dispatchers.Main) {
+                    if (info is PlaylistResult && (info.entries?.size ?: 0) > 1) {
+                        mSelectionStateFlow.update { SelectionState.PlaylistSelection(info) }
+                        hideDialog()
+                    } else {
+                        // Also on failure, so the error shows up on the task as usual.
+                        enqueue(urlList, preferences)
+                    }
+                }
+            }
+        mSheetStateFlow.update { SheetState.Loading(taskKey = "FetchPlaylist_$url", job = job) }
+    }
+
+    private fun enqueue(urlList: List<String>, preferences: DownloadUtil.DownloadPreferences) {
         urlList.forEach { downloader.enqueue(Task(url = it, preferences = preferences)) }
         hideDialog()
     }
@@ -208,6 +245,11 @@ class DownloadDialogViewModel(private val downloader: DownloaderV2) : ViewModel(
     }
 
     private fun showDialog(action: Action.ShowSheet) {
+        // A new share can arrive while the previous link is still loading.
+        (sheetState as? SheetState.Loading)?.let {
+            cancel()
+            it.job.cancel()
+        }
         val urlList = action.urlList
         if (!urlList.isNullOrEmpty()) {
             mSheetStateFlow.update { SheetState.Configure(urlList) }

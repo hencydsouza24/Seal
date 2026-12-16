@@ -718,9 +718,14 @@ object DownloadUtil {
                         addOption("-r", "${maxDownloadRate}K")
                     }
 
-                    if (playlistItem != 0 && downloadPlaylist) {
+                    // Always pin the item: entries of a multi-video tweet share one URL.
+                    if (playlistItem != 0) {
                         addOption("--playlist-items", playlistItem)
-                        if (subdirectoryPlaylistTitle && !videoInfo.playlist.isNullOrEmpty()) {
+                        if (
+                            downloadPlaylist &&
+                                subdirectoryPlaylistTitle &&
+                                !videoInfo.playlist.isNullOrEmpty()
+                        ) {
                             outputBuilder.append(PLAYLIST_TITLE_SUBDIRECTORY_PREFIX)
                         }
                         //                    addOption("--compat-options",
