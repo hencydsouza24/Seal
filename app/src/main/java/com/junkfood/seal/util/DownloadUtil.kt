@@ -212,6 +212,7 @@ object DownloadUtil {
         val convertAudio: Boolean,
         val formatSorting: Boolean,
         val sortingFields: String,
+        val preferOriginalAudio: Boolean = false,
         val audioConvertFormat: Int,
         val videoFormat: Int,
         val formatIdString: String,
@@ -324,6 +325,7 @@ object DownloadUtil {
                     convertAudio = AUDIO_CONVERT.getBoolean(),
                     formatSorting = FORMAT_SORTING.getBoolean(),
                     sortingFields = SORTING_FIELDS.getString(),
+                    preferOriginalAudio = PREFER_ORIGINAL_AUDIO.getBoolean(),
                     audioConvertFormat = PreferenceUtil.getAudioConvertFormat(),
                     videoFormat = PreferenceUtil.getVideoFormat(),
                     formatIdString = "",
@@ -500,6 +502,7 @@ object DownloadUtil {
                     HIGH -> "abr~192"
                     MEDIUM -> "abr~128"
                     LOW -> "abr~64"
+                    ULTRA_LOW -> "abr~32"
                     else -> ""
                 }
             return@run connectWithDelimiter(format, quality, delimiter = ",")
@@ -544,8 +547,12 @@ object DownloadUtil {
         sorter: String,
     ) =
         preferences.run {
-            if (formatSorting && sortingFields.isNotEmpty()) addOption("-S", sortingFields)
-            else if (sorter.isNotEmpty()) addOption("-S", sorter) else {}
+            val fields = if (formatSorting && sortingFields.isNotEmpty()) sortingFields else sorter
+            // yt-dlp ranks the original track highest on `lang`; it has to come first to win
+            val withLang =
+                if (preferOriginalAudio) connectWithDelimiter("lang", fields, delimiter = ",")
+                else fields
+            if (withLang.isNotEmpty()) addOption("-S", withLang)
         }
 
     @CheckResult

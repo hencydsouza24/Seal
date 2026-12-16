@@ -17,6 +17,8 @@
     <string name="download_success_msg">Download finished</string>
     <string name="download_error_msg">Could not download file</string>
     <string name="download_start_msg">Download \"%1$s\"</string>
+    <string name="prefer_original_audio">Prefer original audio</string>
+    <string name="prefer_original_audio_desc">Pick the original audio track instead of a dubbed one, when a video has several</string>
     <string name="fetch_info_error_msg">Could not fetch video info</string>
     <string name="general_settings">General</string>
     <string name="language">Display language</string>

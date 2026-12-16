@@ -3,6 +3,7 @@ package com.junkfood.seal.ui.page.settings.format
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.ArtTrack
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Crop
@@ -218,6 +219,22 @@ fun DownloadFormatPreferences(onNavigateBack: () -> Unit, navigateToSubtitlePage
                         enabled = !audioSwitch && !isCustomCommandEnabled && !isFormatSortingEnabled,
                     ) {
                         showVideoQualityDialog = true
+                    }
+                }
+                item {
+                    var preferOriginalAudio by
+                        com.junkfood.seal.util.PREFER_ORIGINAL_AUDIO.booleanState
+                    PreferenceSwitch(
+                        title = stringResource(id = R.string.prefer_original_audio),
+                        description = stringResource(id = R.string.prefer_original_audio_desc),
+                        icon = androidx.compose.material.icons.Icons.Outlined.RecordVoiceOver,
+                        isChecked = preferOriginalAudio,
+                        enabled = !isCustomCommandEnabled,
+                    ) {
+                        preferOriginalAudio = !preferOriginalAudio
+                        com.junkfood.seal.util.PREFER_ORIGINAL_AUDIO.updateBoolean(
+                            preferOriginalAudio
+                        )
                     }
                 } /*                item {
                       var embedThumbnail by EMBED_THUMBNAIL.booleanState
