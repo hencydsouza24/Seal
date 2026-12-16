@@ -9,6 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +40,7 @@ jobs:
           } > keystore.properties
 
       - name: Test and build
-        run: ./gradlew testGenericDebugUnitTest assembleGenericRelease
+        run: ./gradlew -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8" testGenericDebugUnitTest assembleGenericRelease
 
       - name: Verify signatures
         run: |
