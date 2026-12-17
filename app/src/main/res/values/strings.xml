@@ -271,8 +271,8 @@
     <string name="sticker_working_desc">This takes a few seconds. Only the first 10 seconds are used.</string>
     <string name="sticker_ready">Sticker ready</string>
     <string name="sticker_ready_desc">Add the %1$s pack to WhatsApp. You only do this once per pack.</string>
-    <string name="sticker_added">Added to your stickers</string>
-    <string name="sticker_added_desc">You\'ll find it in the %1$s pack in WhatsApp.</string>
+    <string name="sticker_added">Sticker saved</string>
+    <string name="sticker_added_desc">It\'s in your %1$s pack. If you don\'t see it in WhatsApp, tap Update on the pack.</string>
     <string name="sticker_failed">Couldn\'t make the sticker</string>
     <string name="sticker_no_whatsapp">WhatsApp isn\'t installed on this device.</string>
     <string name="sticker_add">Add to WhatsApp</string>

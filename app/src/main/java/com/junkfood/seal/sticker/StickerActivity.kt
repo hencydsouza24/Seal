@@ -72,6 +72,9 @@ class StickerActivity : ComponentActivity() {
         }
         val launcher =
             rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                val ready = state as? StickerState.Ready
+                // For an added pack, stay up so the "tap Update" hint is seen.
+                if (ready?.alreadyAdded == true) return@rememberLauncherForActivityResult
                 if (it.resultCode == Activity.RESULT_OK) finish()
                 else rejection = it.data?.getStringExtra("validation_error")
             }
@@ -96,7 +99,8 @@ class StickerActivity : ComponentActivity() {
                     val index = Stickers.create(applicationContext, path)
                     contentResolver.notifyChange(Uri.parse("content://${authority(this@StickerActivity)}"), null)
                     val added = isAdded(whatsApp, index)
-                    if (!added) addPack(index)
+                    // Also when already added: that screen is where WhatsApp offers to update.
+                    addPack(index)
                     StickerState.Ready(index, added)
                 } catch (e: CancellationException) {
                     throw e
