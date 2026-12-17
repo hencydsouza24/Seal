@@ -67,19 +67,22 @@ class StickerActivity : ComponentActivity() {
     private fun StickerDialog(path: String) {
         var state by remember { mutableStateOf<StickerState>(StickerState.Working) }
         var rejection by remember { mutableStateOf<String?>(null) }
+        var inWhatsApp by remember { mutableStateOf(false) }
         val whatsApp = remember {
             WHATSAPP_PACKAGES.firstOrNull { packageManager.getLaunchIntentForPackage(it) != null }
         }
         val launcher =
             rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-                val ready = state as? StickerState.Ready
-                // For an added pack, stay up so the "tap Update" hint is seen.
-                if (ready?.alreadyAdded == true) return@rememberLauncherForActivityResult
-                if (it.resultCode == Activity.RESULT_OK) finish()
-                else rejection = it.data?.getStringExtra("validation_error")
+                val error = it.data?.getStringExtra("validation_error")
+                if (it.resultCode == Activity.RESULT_OK || error == null) {
+                    return@rememberLauncherForActivityResult finish()
+                }
+                rejection = error
+                inWhatsApp = false
             }
 
         fun addPack(index: Int) {
+            inWhatsApp = true
             launcher.launch(
                 Intent("com.whatsapp.intent.action.ENABLE_STICKER_PACK")
                     .setPackage(whatsApp)
@@ -108,6 +111,9 @@ class StickerActivity : ComponentActivity() {
                     StickerState.Failed(e.message ?: e.toString())
                 }
         }
+
+        // WhatsApp's sheet is translucent, so our dialog would show behind it.
+        if (inWhatsApp) return
 
         val current = state
         AlertDialog(
