@@ -24,7 +24,7 @@ object Stickers {
 
     fun canConvert(path: String?): Boolean =
         path != null &&
-            Uri.decode(path).substringAfterLast('.', "").lowercase() in VIDEO_EXTENSIONS
+            path.substringAfterLast('.', "").lowercase() in VIDEO_EXTENSIONS
 
     fun dir(context: Context) = File(context.filesDir, "stickers").apply { mkdirs() }
 
