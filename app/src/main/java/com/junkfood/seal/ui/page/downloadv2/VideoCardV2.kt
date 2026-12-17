@@ -399,6 +399,7 @@ private fun TitleText(
 
 @Composable
 private fun VideoInfoLabel(modifier: Modifier = Modifier, duration: Int, fileSizeApprox: Double) {
+    if (duration <= 0 && fileSizeApprox <= 0) return
     Surface(
         modifier = modifier.padding(4.dp),
         color = LabelContainerColor,

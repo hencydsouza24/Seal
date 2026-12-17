@@ -95,6 +95,10 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import com.junkfood.seal.database.objects.DownloadedVideoInfo
+import com.junkfood.seal.sticker.Stickers
+import com.junkfood.seal.util.DatabaseUtil
+import com.junkfood.seal.util.Format
 import com.junkfood.seal.R
 import com.junkfood.seal.download.DownloaderV2
 import com.junkfood.seal.download.Task
@@ -203,6 +207,7 @@ sealed interface UiAction {
 fun DownloadPageV2(
     modifier: Modifier = Modifier,
     onMenuOpen: (() -> Unit) = {},
+    onManageHistory: () -> Unit = {},
     dialogViewModel: DownloadDialogViewModel,
     downloader: DownloaderV2 = koinInject(),
 ) {
@@ -212,9 +217,29 @@ fun DownloadPageV2(
     val clipboardManager = LocalClipboardManager.current
     val uriHandler = LocalUriHandler.current
 
+    val history by
+        remember { DatabaseUtil.getDownloadHistoryFlow() }
+            .collectAsStateWithLifecycle(emptyList())
+    val historyTasks = remember(history) { history.asReversed().map { it.toFinishedTask() } }
+    val taskMap = downloader.getTaskStateMap()
+    // Unfinished tasks come from the queue, finished ones from history, in one list.
+    val allTasks by
+        remember(historyTasks) {
+            derivedStateOf {
+                val saved = history.map { it.videoPath }.toSet()
+                val live =
+                    taskMap.filterValues {
+                        val state = it.downloadState
+                        state !is Task.DownloadState.Completed || state.filePath !in saved
+                    }
+                live + historyTasks
+            }
+        }
+
     DownloadPageImplV2(
         modifier = modifier,
-        taskDownloadStateMap = downloader.getTaskStateMap(),
+        taskDownloadStateMap = allTasks,
+        onManageHistory = onManageHistory,
         downloadCallback = {
             view.slightHapticFeedback()
             dialogViewModel.postAction(Action.ShowSheet())
@@ -224,7 +249,12 @@ fun DownloadPageV2(
         view.slightHapticFeedback()
         when (action) {
             UiAction.Cancel -> downloader.cancel(task)
-            UiAction.Delete -> downloader.remove(task)
+            UiAction.Delete -> {
+                val historyId = task.id.removePrefix(HISTORY_ID_PREFIX).toIntOrNull()
+                if (task.id.startsWith(HISTORY_ID_PREFIX) && historyId != null) {
+                    scope.launch(Dispatchers.IO) { DatabaseUtil.deleteInfoById(historyId) }
+                } else downloader.remove(task)
+            }
             UiAction.Resume -> downloader.restart(task)
             is UiAction.CopyErrorReport -> {
                 clipboardManager.setText(
@@ -309,6 +339,32 @@ fun DownloadPageV2(
     }
 }
 
+private const val HISTORY_ID_PREFIX = "history_"
+
+private fun DownloadedVideoInfo.toFinishedTask(): Pair<Task, Task.State> {
+    val task =
+        Task(
+            url = videoUrl,
+            preferences = PreferencesMock,
+            id = "$HISTORY_ID_PREFIX$id",
+        )
+    val isVideo = Stickers.canConvert(videoPath)
+    return task to
+        Task.State(
+            downloadState = Task.DownloadState.Completed(videoPath),
+            videoInfo = null,
+            viewState =
+                Task.ViewState(
+                    url = videoUrl,
+                    title = videoTitle,
+                    uploader = videoAuthor,
+                    extractorKey = extractor,
+                    thumbnailUrl = thumbnailUrl,
+                    videoFormats = if (isVideo) listOf(Format()) else null,
+                ),
+        )
+}
+
 @Composable
 private operator fun PaddingValues.plus(other: PaddingValues): PaddingValues {
     val layoutDirection = LocalLayoutDirection.current
@@ -327,14 +383,15 @@ private const val HeaderSpacingDp = 28
 @Composable
 fun DownloadPageImplV2(
     modifier: Modifier = Modifier,
-    taskDownloadStateMap: SnapshotStateMap<Task, Task.State>,
+    taskDownloadStateMap: Map<Task, Task.State>,
     downloadCallback: () -> Unit = {},
     onMenuOpen: (() -> Unit) = {},
+    onManageHistory: () -> Unit = {},
     onActionPost: (Task, UiAction) -> Unit,
 ) {
     var activeFilter by remember { mutableStateOf(Filter.All) }
     val filteredMap by
-        remember(activeFilter) {
+        remember(activeFilter, taskDownloadStateMap) {
             derivedStateOf { taskDownloadStateMap.filter { activeFilter.predict(it.toPair()) } }
         }
     val scope = rememberCoroutineScope()
@@ -461,7 +518,7 @@ fun DownloadPageImplV2(
                                 audioCount = filteredMap.size - videoCount,
                                 isGridView = isGridView,
                                 onToggleView = { isGridView = !isGridView },
-                                onShowMenu = { context.makeToast("Not implemented yet!") },
+                                onShowMenu = onManageHistory,
                             )
                         }
                     }
@@ -582,7 +639,7 @@ private fun HeaderCompact(modifier: Modifier = Modifier, onMenuOpen: () -> Unit)
         }
         Spacer(modifier = Modifier.width(4.dp))
         Text(
-            stringResource(R.string.download_queue),
+            stringResource(R.string.downloads_history),
             style = MaterialTheme.typography.titleLargeEmphasized,
         )
     }
@@ -593,7 +650,7 @@ private fun HeaderExpanded(modifier: Modifier = Modifier) {
     Row(modifier = modifier.height(64.dp), verticalAlignment = Alignment.CenterVertically) {
         Spacer(modifier = Modifier.width(4.dp))
         Text(
-            stringResource(R.string.download_queue),
+            stringResource(R.string.downloads_history),
             style = MaterialTheme.typography.headlineSmallEmphasized,
         )
     }

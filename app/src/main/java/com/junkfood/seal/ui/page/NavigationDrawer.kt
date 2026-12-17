@@ -176,7 +176,7 @@ fun NavigationDrawerSheetContent(
         Spacer(Modifier.height(72.dp))
         ProvideTextStyle(MaterialTheme.typography.labelLarge) {
             NavigationDrawerItem(
-                label = { Text(stringResource(R.string.download_queue)) },
+                label = { Text(stringResource(R.string.downloads_history)) },
                 icon = { Icon(Icons.Filled.Download, null) },
                 onClick = {
                     scope
@@ -184,16 +184,6 @@ fun NavigationDrawerSheetContent(
                         .invokeOnCompletion { onNavigateToRoute(Route.HOME) }
                 },
                 selected = currentRoute == Route.HOME,
-            )
-            NavigationDrawerItem(
-                label = { Text(stringResource(R.string.downloads_history)) },
-                icon = { Icon(Icons.Outlined.Subscriptions, null) },
-                onClick = {
-                    scope
-                        .launch { onDismissRequest() }
-                        .invokeOnCompletion { onNavigateToRoute(Route.DOWNLOADS) }
-                },
-                selected = currentRoute == Route.DOWNLOADS,
             )
             NavigationDrawerItem(
                 label = { Text(stringResource(R.string.custom_command)) },
@@ -351,25 +341,12 @@ fun NavigationRailContent(
                 Icon(
                     if (currentTopDestination == Route.HOME) Icons.Filled.Download
                     else Icons.Outlined.Download,
-                    stringResource(R.string.download_queue),
+                    stringResource(R.string.downloads_history),
                 )
             },
             modifier = Modifier,
             selected = currentTopDestination == Route.HOME,
             onClick = { onNavigateToRoute(Route.HOME) },
-        )
-
-        NavigationRailItemVariant(
-            icon = {
-                Icon(
-                    if (currentTopDestination == Route.DOWNLOADS) Icons.Filled.Subscriptions
-                    else Icons.Outlined.Subscriptions,
-                    stringResource(R.string.downloads_history),
-                )
-            },
-            modifier = Modifier,
-            selected = currentTopDestination == Route.DOWNLOADS,
-            onClick = { onNavigateToRoute(Route.DOWNLOADS) },
         )
 
         NavigationRailItemVariant(
