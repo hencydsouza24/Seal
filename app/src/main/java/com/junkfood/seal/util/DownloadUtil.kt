@@ -838,6 +838,10 @@ object DownloadUtil {
         }
     }
 
+    // The scan matches on title alone, and different videos often share a title.
+    internal fun filesForVideo(paths: List<String>, id: String): List<String> =
+        paths.filter { "[$id]" in it.substringAfterLast('/') }.ifEmpty { paths }
+
     private fun onFinishDownloading(
         preferences: DownloadPreferences,
         videoInfo: VideoInfo,
@@ -872,6 +876,7 @@ object DownloadUtil {
                         title = fileName,
                         downloadDir = downloadPath,
                     )
+                    .let { if (splitByChapter) it else filesForVideo(it, videoInfo.id) }
                     .run {
                         if (privateMode) Result.success(emptyList())
                         else
