@@ -21,6 +21,9 @@ import com.junkfood.seal.download.Task.RestartableAction.FetchInfo
 import com.junkfood.seal.download.Task.TypeInfo
 import com.junkfood.seal.util.DownloadUtil
 import com.junkfood.seal.util.FileUtil
+import android.app.ActivityManager
+import com.junkfood.seal.sticker.StickerActivity
+import com.junkfood.seal.sticker.Stickers
 import com.junkfood.seal.util.NotificationUtil
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.ToastUtil
@@ -335,12 +338,25 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                     .onSuccess { pathList ->
                         downloadState = Completed(pathList.firstOrNull())
 
+                        val stickerIntent =
+                            pathList
+                                .firstOrNull { Stickers.canConvert(it) }
+                                ?.takeIf { preferences.makeSticker && !preferences.extractAudio }
+                                ?.let { StickerActivity.intent(appContext, it) }
+                        if (stickerIntent != null && isAppInForeground()) {
+                            appContext.startActivity(stickerIntent)
+                        }
                         val text =
                             appContext.getString(
-                                if (pathList.isEmpty()) R.string.status_completed
-                                else R.string.download_finish_notification
+                                when {
+                                    stickerIntent != null -> R.string.sticker_notification
+                                    pathList.isEmpty() -> R.string.status_completed
+                                    else -> R.string.download_finish_notification
+                                }
                             )
-                        FileUtil.createIntentForOpeningFile(pathList.firstOrNull()).run {
+                        (stickerIntent
+                                ?: FileUtil.createIntentForOpeningFile(pathList.firstOrNull()))
+                            .run {
                             NotificationUtil.finishNotification(
                                 notificationId,
                                 title = viewState.title,
@@ -371,6 +387,13 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                     }
             }
             .also { job -> downloadState = Running(job = job, taskId = id) }
+    }
+
+    // Android blocks activity starts from the background; the notification covers that case.
+    private fun isAppInForeground(): Boolean {
+        val info = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(info)
+        return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 
     private fun Task.cancelImpl(): Boolean {

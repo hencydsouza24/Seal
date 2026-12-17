@@ -137,6 +137,10 @@ import com.junkfood.seal.util.DownloadType.entries
 import com.junkfood.seal.util.DownloadUtil
 import com.junkfood.seal.util.FORMAT_SELECTION
 import com.junkfood.seal.util.PreferenceStrings
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.outlined.EmojiEmotions
+import androidx.compose.ui.semantics.Role
+import com.junkfood.seal.util.WHATSAPP_STICKER
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import com.junkfood.seal.util.PreferenceUtil.updateBoolean
@@ -385,6 +389,12 @@ private fun DownloadDialogContent(
                                 },
                             )
                         },
+                        stickerOption = {
+                            StickerOption(checked = preferences.makeSticker) {
+                                WHATSAPP_STICKER.updateBoolean(it)
+                                onPreferencesUpdate(preferences.copy(makeSticker = it))
+                            }
+                        },
                         onActionPost = { onActionPost(it) },
                     )
                 } else {
@@ -540,6 +550,7 @@ private fun ConfigurePage(
     config: Config,
     preferences: DownloadUtil.DownloadPreferences,
     settingChips: @Composable () -> Unit,
+    stickerOption: @Composable () -> Unit = {},
     onPresetEdit: (DownloadType?) -> Unit = {},
     onConfigSave: (Config) -> Unit,
     onActionPost: (Action) -> Unit,
@@ -596,6 +607,7 @@ private fun ConfigurePage(
                         enabled = selectedType != Playlist,
                         onClick = { useFormatSelection = true },
                     )
+                    if (selectedType == Video) stickerOption()
                 } else {
                     if (showTemplateSelectionDialog) {
                         TemplatePickerDialog { showTemplateSelectionDialog = false }
@@ -766,6 +778,41 @@ fun ConfigurePagePlaylistVariant(
             onFetchInfo = { throw IllegalStateException() },
             onTaskStart = { throw IllegalStateException() },
         )
+    }
+}
+
+@Composable
+private fun StickerOption(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Surface(
+        modifier = Modifier.padding(top = 12.dp),
+        shape = groupedShape(0, 1),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier =
+                Modifier.fillMaxWidth()
+                    .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.Icon(
+                imageVector = Icons.Outlined.EmojiEmotions,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                androidx.compose.material3.Text(
+                    text = stringResource(R.string.sticker_option),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                androidx.compose.material3.Text(
+                    text = stringResource(R.string.sticker_option_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            androidx.compose.material3.Switch(checked = checked, onCheckedChange = null)
+        }
     }
 }
 

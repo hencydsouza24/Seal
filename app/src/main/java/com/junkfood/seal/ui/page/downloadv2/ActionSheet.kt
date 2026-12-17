@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.junkfood.seal.sticker.Stickers
+import androidx.compose.material.icons.outlined.EmojiEmotions
 import com.junkfood.seal.R
 import com.junkfood.seal.download.FakeDownloaderV2
 import com.junkfood.seal.download.Task
@@ -84,6 +86,18 @@ private fun ShareButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
         contentColor = LocalFixedColorRoles.current.onSecondaryFixedVariant,
         imageVector = Icons.Rounded.Share,
         text = stringResource(R.string.share),
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun StickerButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    ActionSheetPrimaryButton(
+        modifier = modifier,
+        containerColor = LocalFixedColorRoles.current.tertiaryFixed,
+        contentColor = LocalFixedColorRoles.current.onTertiaryFixedVariant,
+        imageVector = Icons.Outlined.EmojiEmotions,
+        text = stringResource(R.string.sticker_action),
         onClick = onClick,
     )
 }
@@ -298,6 +312,14 @@ fun LazyListScope.ActionButtons(
             item(key = "ShareButton") {
                 ShareButton(modifier = Modifier.animateItem()) {
                     onActionPost(task, UiAction.ShareFile(downloadState.filePath))
+                }
+            }
+            downloadState.filePath?.takeIf { Stickers.canConvert(it) }?.let { path ->
+                item(key = "StickerButton") {
+                    StickerButton(modifier = Modifier.animateItem()) {
+                        onActionPost(task, UiAction.MakeSticker(path))
+                        onDismissRequest()
+                    }
                 }
             }
         }

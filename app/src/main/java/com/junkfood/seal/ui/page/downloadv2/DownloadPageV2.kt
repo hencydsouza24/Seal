@@ -181,6 +181,8 @@ sealed interface UiAction {
 
     data class ShareFile(val filePath: String?) : UiAction
 
+    data class MakeSticker(val filePath: String) : UiAction
+
     data class OpenThumbnailURL(val url: String) : UiAction
 
     data object CopyVideoURL : UiAction
@@ -244,6 +246,11 @@ fun DownloadPageV2(
             }
             is UiAction.OpenVideoURL -> {
                 uriHandler.openUri(action.url)
+            }
+            is UiAction.MakeSticker -> {
+                context.startActivity(
+                    com.junkfood.seal.sticker.StickerActivity.intent(context, action.filePath)
+                )
             }
             is UiAction.ShareFile -> {
                 val shareTitle = context.getString(R.string.share)
