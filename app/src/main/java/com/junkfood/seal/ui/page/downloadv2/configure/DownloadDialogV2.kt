@@ -139,7 +139,6 @@ import com.junkfood.seal.util.FORMAT_SELECTION
 import com.junkfood.seal.util.PreferenceStrings
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.ui.semantics.Role
 import com.junkfood.seal.util.WHATSAPP_STICKER
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
