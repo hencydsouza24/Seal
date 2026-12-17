@@ -278,6 +278,11 @@
     <string name="sticker_add">Add to WhatsApp</string>
     <string name="sticker_open_whatsapp">Open WhatsApp</string>
     <string name="sticker_close">Close</string>
+    <string name="sticker_downloading">Downloading for your sticker</string>
+    <string name="sticker_downloading_desc">WhatsApp opens when this finishes.</string>
+    <string name="sticker_download_failed">Couldn\'t download it</string>
+    <string name="sticker_download_failed_desc">Open Selkie to see what went wrong.</string>
+    <string name="sticker_background">Finish in background</string>
     <string name="stable_channel">Stable</string>
     <string name="pre_release_channel">Preview</string>
     <string name="update_channel_desc">Install pre-release builds to preview new features and changes.\n\nThere will be some instability in these versions, so please don\'t hesitate to give us feedback if you experience any problems to help us improve the app for the future.</string>

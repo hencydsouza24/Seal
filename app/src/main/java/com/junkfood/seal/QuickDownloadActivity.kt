@@ -32,7 +32,23 @@ import com.junkfood.seal.util.DownloadUtil
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.matchUrlFromSharedText
 import com.junkfood.seal.util.setLanguage
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.res.stringResource
+import com.junkfood.seal.download.DownloaderV2
+import com.junkfood.seal.download.Task
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import kotlinx.coroutines.runBlocking
 import org.koin.androidx.viewmodel.ext.android.getViewModel
 
@@ -41,6 +57,81 @@ private const val TAG = "QuickDownloadActivity"
 class QuickDownloadActivity : ComponentActivity() {
     private var sharedUrlCached: String = ""
     private lateinit var viewModel: DownloadDialogViewModel
+    private val downloader: DownloaderV2 by inject()
+    private var stickerTasks by mutableStateOf<List<Task>?>(null)
+
+    // Android won't let a background app open the sticker screen, so stay up until it can.
+    private fun finishOrWaitForSticker() {
+        val urls = sharedUrlCached.lines()
+        val pending =
+            downloader
+                .getTaskStateMap()
+                .filter { (task, state) ->
+                    task.url in urls &&
+                        task.preferences.makeSticker &&
+                        !task.preferences.extractAudio &&
+                        !state.downloadState.isFinal()
+                }
+                .keys
+                .toList()
+        if (pending.isEmpty()) finish() else stickerTasks = pending
+    }
+
+    private fun Task.DownloadState?.isFinal() =
+        this == null ||
+            this is Task.DownloadState.Completed ||
+            this is Task.DownloadState.Error ||
+            this is Task.DownloadState.Canceled
+
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    @Composable
+    private fun StickerWaitDialog(tasks: List<Task>) {
+        var failed by remember(tasks) { mutableStateOf(false) }
+        LaunchedEffect(tasks) {
+            val states =
+                snapshotFlow { tasks.map { downloader.getTaskStateMap()[it]?.downloadState } }
+                    .first { states -> states.all { it.isFinal() } }
+            if (states.any { it is Task.DownloadState.Error }) {
+                failed = true
+            } else {
+                // Give the sticker screen time to come up before this activity goes away.
+                delay(1500)
+                finish()
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { finish() },
+            icon = {
+                if (failed) Icon(Icons.Outlined.ErrorOutline, null)
+                else CircularWavyProgressIndicator()
+            },
+            title = {
+                Text(
+                    stringResource(
+                        if (failed) R.string.sticker_download_failed
+                        else R.string.sticker_downloading
+                    )
+                )
+            },
+            text = {
+                Text(
+                    stringResource(
+                        if (failed) R.string.sticker_download_failed_desc
+                        else R.string.sticker_downloading_desc
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { finish() }) {
+                    Text(
+                        stringResource(
+                            if (failed) R.string.sticker_close else R.string.sticker_background
+                        )
+                    )
+                }
+            },
+        )
+    }
 
     // singleInstance: a share made while this activity is still alive arrives here, not onCreate
     override fun onNewIntent(intent: Intent) {
@@ -48,6 +139,7 @@ class QuickDownloadActivity : ComponentActivity() {
         setIntent(intent)
         val url = intent.getSharedURL()?.takeIf { it.isNotEmpty() } ?: return
         sharedUrlCached = url
+        stickerTasks = null
         viewModel.postAction(Action.Reset)
         viewModel.postAction(Action.ShowSheet(url.lines()))
     }
@@ -135,7 +227,7 @@ class QuickDownloadActivity : ComponentActivity() {
                                 .invokeOnCompletion {
                                     showDialog = false
                                     if (selectionState == SelectionState.Idle) {
-                                        this@QuickDownloadActivity.finish()
+                                        finishOrWaitForSticker()
                                     }
                                 }
                         }
@@ -152,13 +244,15 @@ class QuickDownloadActivity : ComponentActivity() {
                         )
                     }
 
+                    stickerTasks?.let { StickerWaitDialog(it) }
+
                     when (selectionState) {
                         is SelectionState.FormatSelection ->
                             FormatPage(
                                 state = selectionState,
                                 onDismissRequest = {
                                     viewModel.postAction(Action.Reset)
-                                    this.finish()
+                                    finishOrWaitForSticker()
                                 },
                             )
 
@@ -168,7 +262,7 @@ class QuickDownloadActivity : ComponentActivity() {
                                 state = selectionState,
                                 onDismissRequest = {
                                     viewModel.postAction(Action.Reset)
-                                    this.finish()
+                                    finishOrWaitForSticker()
                                 },
                             )
                         }
